@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOrganizer() {
+      return signedIn() && exists(/databases/$(database)/documents/adminClaims/$(request.auth.uid));
+    }
+
+    // ---- Game Night: one document per game, found only by its four-letter code ----
+    // "get" without "list" means nobody can browse other people's games.
+    match /rooms/{code} {
+      allow get: if signedIn();
+      allow create, update: if signedIn() && code.matches('[A-Z]{4}');
+    }
+
+    // ---- Shakespeare planner (unchanged) ----
+    // Each friend's answers, the live script position: anyone using the page.
+    match /members/{id} { allow read, write: if signedIn(); }
+    match /live/{id}    { allow read, write: if signedIn(); }
+
+    // The shared plan (locked play, cast, date window, the night): organizer only.
+    match /state/{id} {
+      allow read: if signedIn();
+      allow write: if isOrganizer();
+    }
+
+    // A device becomes an organizer by writing the code stored in meta/secret.
+    match /adminClaims/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.code == get(/databases/$(database)/documents/meta/secret).data.code;
+    }
+
+    // Holds the organizer code. Nobody can read it from the page.
+    match /meta/{id} { allow read, write: if false; }
+  }
+}
