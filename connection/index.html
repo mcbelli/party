@@ -1,306 +1,208 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What's the Connection?</title>
-<meta name="claude:search" content="A pass-the-phone family party game: read three clues, such as a kite, a guitar and a yo-yo, and name what links them. Players are marked kid or adult and get cards from their own deck. It keeps score, offers hints, and collects ratings on each card. Bright red board-game look with sky blue and yellow cards. A word-connection guessing game similar in spirit to TriBond.">
+<meta name="description" content="A party game for 2 to 10 players, each on their own phone. Three clues, one link. Miss it, and someone else can steal the point.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#cf331d,#561409);--deep:light-dark(#a92513,#3b0c05);--paper:light-dark(#fff,#fbeee9);--ink:#2b1210;--kid:#9adcf7;--adult:#ffd54a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#cf331d,#561409);--deep:light-dark(#a92513,#3b0c05);--paper:light-dark(#fff,#fbeee9);--ink:#2b1210;--kid:#9adcf7;--adult:#ffd54a;--word:#d9c4ff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:#fff;font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
-main{max-width:860px;margin:auto;padding:20px 16px 36px}
+body{margin:0;min-height:100vh;background:var(--bg);color:#fff;font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+main{max-width:760px;margin:auto;padding:14px 16px 40px}
+p{margin:0}a{color:#fff;text-underline-offset:3px}
 button,input{font:inherit;min-height:48px;border-radius:12px;border:0}
 button{cursor:pointer;font-weight:800;padding:8px 18px;background:var(--ink);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.main{width:100%;min-height:60px;font-size:21px}
 button.pale{background:var(--paper);color:var(--ink)}
-button.line{background:none;color:#fff;border:2px solid #fff}
-button.text{background:none;text-decoration:underline;text-underline-offset:3px;padding:8px}
+button.line{background:none;border:2px solid #fff}
+button.text{background:none;text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+input{width:100%;padding:0 14px;background:var(--paper);color:var(--ink)}
+label,.lab{display:block;margin:0 0 6px}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><main>
-
-<section id="setup">
-<style>
-#setup h1{font-size:clamp(40px,9vw,68px);text-align:center}
-#setup .art{display:block;width:100%;max-height:250px;margin:6px 0 0}
-#setup .eg{text-align:center;margin:4px auto 20px;max-width:34em}
-.panel{background:var(--deep);border-radius:18px;padding:18px}
-.panel h2{font-size:24px;margin-bottom:12px}
-.cols{display:grid;gap:16px}
-.p{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:10px}
-.p input{width:100%;padding:0 14px;background:var(--paper);color:var(--ink)}
-.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px}
-.seg button{min-height:44px;padding:0 12px;background:none;color:#fff}
-.seg [aria-pressed=true]{color:var(--ink);background:var(--paper)}
-.seg .k[aria-pressed=true]{background:var(--kid)}.seg .a[aria-pressed=true]{background:var(--adult)}
-.x{width:40px;padding:0;background:none;font-size:22px}
-#go{width:100%;min-height:60px;font-size:22px;margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.between{justify-content:space-between}.mid{justify-content:center}
+.art{display:block;width:100%;max-height:230px}
+.panel{background:var(--deep);border-radius:18px;padding:18px;margin-top:16px}.panel h2{font-size:23px;margin-bottom:12px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;width:max-content}
+.seg button{min-height:44px;padding:0 14px;background:none}
+.seg [aria-pressed=true]{color:var(--ink);background:var(--paper)}.seg .k[aria-pressed=true]{background:var(--kid)}.seg .a[aria-pressed=true]{background:var(--adult)}
 ol{margin:0;padding-left:1.3em}li{margin-bottom:8px}
-@media(min-width:720px){.cols{grid-template-columns:3fr 2fr}}
-</style>
-<h1>What's the Connection?</h1>
-<svg class="art" viewBox="0 0 600 240" role="img" aria-label="A kite, a guitar and a yo-yo joined by one long string">
+.code{font:400 clamp(58px,18vw,92px)/1 "Lilita One",sans-serif;letter-spacing:.06em;text-align:center}
+.qr{background:#fff;border-radius:14px;width:164px;padding:10px;margin:12px auto}.qr svg{display:block;width:100%;height:auto}
+.pl{list-style:none;padding:0;margin:0}.pl li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:52px;margin:0}.pl li>span{flex:1 1 110px}
+.pl .rm{width:44px;min-height:44px;padding:0;background:none;font-size:24px}
+#score{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px}
+#score div{flex:1 0 92px;max-width:200px;background:var(--deep);border-radius:12px;padding:6px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 8px}
+#score div.up{background:var(--paper);color:var(--ink)}#score div.off{opacity:.45}
+#score span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#score b{font:400 23px "Lilita One",sans-serif}#score small{grid-column:1/-1;font-size:13px;min-height:1.3em;line-height:1.3}
+.who{font-size:clamp(27px,7vw,40px)}
+.say{margin:4px 0 12px}
+.q{margin:4px 0 10px;font-size:clamp(20px,5.4vw,25px)}
+#board{position:relative;display:grid;gap:12px;padding:4px 0}
+#board svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#board svg path{fill:none;stroke:#fff;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linecap:round}#board .h{display:none}
+.c{position:relative;background:var(--card);color:var(--ink);border-radius:14px;padding:18px 14px 12px;width:82%;min-height:70px;display:grid;place-items:center;text-align:center;font-size:clamp(23px,6vw,29px);box-shadow:0 5px 0 #0004}
+.c::before{content:"";position:absolute;top:6px;left:50%;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:#cf331d;box-shadow:0 2px 0 #0005}
+.c:nth-of-type(1){rotate:-1.5deg}.c:nth-of-type(2){justify-self:end;rotate:1.5deg}.c:nth-of-type(3){rotate:-1deg}
+.new .c{animation:in .35s both}.new .c:nth-of-type(2){animation-delay:.08s}.new .c:nth-of-type(3){animation-delay:.16s}
+@keyframes in{from{opacity:0;translate:0 14px}}
+.bl{display:inline-block;width:2.3em;border-bottom:4px solid var(--ink);height:.9em;margin:0 .06em;vertical-align:baseline}
+.fill{color:#a92513;font-weight:400}
+.hint{background:var(--card);color:var(--ink);border-radius:12px;padding:10px 16px;margin-top:14px;text-align:center;font-size:20px}.hint b{font:400 23px "Lilita One",sans-serif}
+.ans{background:var(--paper);color:var(--ink);border-radius:14px;padding:12px 16px 14px;margin-top:14px;text-align:center}.ans .big{font-size:clamp(25px,6.6vw,34px);display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.buzz{width:100%;min-height:150px;border-radius:24px;margin-top:16px;background:var(--adult);color:var(--ink);font:400 46px/1 "Lilita One",sans-serif;box-shadow:0 8px 0 #0005}.buzz:active{translate:0 6px;box-shadow:0 2px 0 #0005}
+.gap{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--deep);min-height:44px;padding:4px 14px}.chips [aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;margin-bottom:14px;font-size:20px}.st i{grid-column:1/-1;height:16px;border-radius:8px;min-width:16px}.st b{font:400 28px/1 "Lilita One",sans-serif}
+.r{border-top:2px solid #fff4;padding:10px 0;display:grid;gap:2px}.r span{font-size:15px}
+textarea{width:100%;height:120px;margin-top:12px;font:14px monospace;color:var(--ink);background:var(--paper);border-radius:12px;padding:10px}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:728px;margin:auto;background:var(--ink);color:#fff;border:2px solid var(--adult);border-radius:14px;padding:12px 16px;z-index:5}
+@media(min-width:700px){#board{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:12px 0;margin:26px 0 24px}.c{width:100%;min-height:140px}.c:nth-of-type(2){translate:0 10px}#board .v{display:none}#board .h{display:block}.new .c:nth-of-type(2){animation:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"><p>Loading…</p></main><div id="msg" role="status" hidden></div>
+<script src="../firebase-config.js"></script><script src="../shared/room.js"></script><script src="cards.js"></script><script src="rules.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" async></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}},json(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}};
+const parse=l=>{const[id,deck,cat,a,b,c,ans,four]=l.split('|');return{id,deck,cat,clues:[a,b,c],ans,four}};
+const CARDS=window.CARDS.map(parse),BY=Object.fromEntries([...window.RETIRED.map(parse),...CARDS].map(c=>[c.id,c]));
+const RATES=['Just right','Too easy','Too hard','Another answer fits'],TITLE="What's the Connection?";
+const TYPE={'They Have It':"It's something all three have.",'They Do It':"It's something all three do.",'They Are It':"It's something all three are.",'You Do It':"It's something you do to all three."};
+const hashCode=()=>{const m=location.hash.slice(1).toUpperCase();return/^[A-Z]{4}$/.test(m)?m:''};
+let code='',r=null,me='',busy=false,off=null,mark='',since=0,late=false,leaving=false,seat='',msgT=0,opening=0,draft='',fits=false,fresh1=false,deck=LS.get('connection-deck')||'';
+const nm=p=>r.players[p]?esc(r.players[p].n):'',word=c=>c.cat==='Say It';
+const shade=c=>word(c)?'var(--word)':c.deck==='Kids'?'var(--kid)':'var(--adult)';
+const clue=(t,w)=>esc(t).replace('____',w?`<span class="fill">${esc(w)}</span>`:'<span class="bl" role="img" aria-label="blank"></span>');
+const poss=n=>n+(/s$/i.test(n)?"'":"'s");
+
+const HOW=`<div class="panel"><h2>How to play</h2><ol><li>On your turn, three clues appear on every phone. Say what connects them. Guess as many times as you like.</li><li>One other player is the checker. Only their phone shows the answer, and they tap whether you got it.</li><li>If you miss, everyone else can buzz in to steal the point. The first to buzz answers.</li><li>Purple cards are different: one missing word completes all three clues.</li><li>If a different answer truly fits all three, it counts.</li></ol></div>`;
+
+function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').hidden=true,6000)}
+function explain(e){console.warn(e);if(e.user)return e.message;if(e.code==='permission-denied')return"The game's database rules haven't been published yet. The person who set up this site needs to do that in Firebase.";return"Couldn't reach the game. Check your connection and try again."}
+async function act(fn){if(busy)return;busy=true;paint();try{const x=await Room.change(code,fn);busy=false;show(x);return true}catch(e){busy=false;say(explain(e));paint()}}
+
+// ---- What this device remembers: cards already seen, and how each card went ----
+function seenCards(){const o=LS.json('connection-seen',null)||(()=>{const v=LS.json('whats-the-connection-v1',{}).seen||[];return{Kids:v.filter(i=>i[0]==='K'),Adult:v.filter(i=>i[0]==='A')}})(),out={};
+  for(const d of['Kids','Adult']){const all=CARDS.filter(c=>c.deck===d&&c.id!==Connect.EXAMPLE).map(c=>c.id),s=(o[d]||[]).filter(i=>all.includes(i));out[d]=s.length>=all.length?[]:s}return out}
+function remember(){const o=seenCards();for(const d of['Kids','Adult'])o[d]=[...new Set([...o[d],...(r.seen[d]||[])])];LS.set('connection-seen',JSON.stringify(o));
+  if(r.phase==='reveal'){const g=LS.json('connection-games',{});g[r.id+'-'+r.turn]={c:r.card,o:r.result,h:r.hint?1:0,r:Object.values(r.rates)};LS.set('connection-games',JSON.stringify(g))}
+  else if(Connect.playing(r)){const g=LS.json('connection-games',{}),k=r.id+'-'+r.turn;if(g[k]){delete g[k];LS.set('connection-games',JSON.stringify(g))}}}
+function ratings(){const t={},row=i=>t[i]||(t[i]={got:0,steal:0,none:0,h:0,r:{},n:[]});
+  const v=LS.json('whats-the-connection-v1',{}).log||{};for(const i in v)if(BY[i]){const x=row(i),l=v[i];x.got+=l.g||0;x.none+=l.m||0;x.h+=l.h||0;if(l.r)x.r[l.r]=(x.r[l.r]||0)+1;if(l.n)x.n.push(l.n)}
+  for(const g of Object.values(LS.json('connection-games',{})))if(BY[g.c]){const x=row(g.c);x[g.o]++;x.h+=g.h;for(const q of g.r){x.r[q.r]=(x.r[q.r]||0)+1;if(q.n)x.n.push(q.n)}}
+  return Object.keys(t).sort().map(i=>({c:BY[i],...t[i],out:!CARDS.some(c=>c.id===i)}))}
+
+function home(){off?.();off=null;r=null;code='';const c=hashCode(),n=esc(LS.get('party-name')||'');document.title=TITLE;
+  $('app').innerHTML=`<h1 style="font-size:clamp(40px,10vw,66px);text-align:center;margin:6px 0 2px">${TITLE}</h1>
+  <svg class="art" viewBox="0 0 600 240" role="img" aria-label="A kite, a guitar and a yo-yo joined by one long string">
 <path d="M118 150C130 235 215 232 250 200S300 40 345 60 400 215 440 190 470 40 496 118" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
 <g transform="rotate(-14 110 90)"><path d="M110 12 164 78 110 158 56 78Z" fill="#9adcf7"/><path d="M110 12 164 78 110 158Z" fill="#5fb9de"/><path d="M110 12V158M56 78H164" stroke="#2b1210" stroke-width="4"/></g>
 <path d="m124 176 20-9-2 20zM128 180l-20 3 9-18z" fill="#ffd54a"/><path d="m178 220 18-13 2 21zM178 220l-18-11-2 20z" fill="#fff"/>
 <g transform="rotate(24 300 130)"><rect x="291" y="6" width="18" height="124" fill="#6b3420"/><rect x="284" y="-8" width="32" height="28" rx="5" fill="#2b1210"/><path d="M300 104c34 0 40 18 32 40-4 10 14 20 14 44 0 28-20 44-46 44s-46-16-46-44c0-24 18-34 14-44-8-22-2-40 32-40Z" fill="#ffd54a"/><path d="M300 104c34 0 40 18 32 40-4 10 14 20 14 44 0 28-20 44-46 44Z" fill="#eeb21f"/><circle cx="300" cy="158" r="15" fill="#2b1210"/><rect x="282" y="200" width="36" height="8" rx="3" fill="#6b3420"/><path d="M295 0V203M300 0V203M305 0V203" stroke="#fff" stroke-width="1.5"/></g>
 <circle cx="502" cy="150" r="46" fill="#2b1210"/><circle cx="496" cy="146" r="46" fill="#9adcf7"/><path d="M496 100a46 46 0 0 1 0 92 60 60 0 0 0 0-92" fill="#5fb9de"/><circle cx="496" cy="146" r="22" fill="#fff"/><circle cx="496" cy="146" r="8" fill="#cf331d"/></svg>
-<p class="eg">A kite, a guitar, a yo-yo. <b>They have strings.</b></p>
-<div class="cols"><div class="panel"><h2>Who's playing?</h2><div id="plist"></div>
-<button class="line" id="add">Add a player</button>
-<h2 style="margin-top:20px">Play to</h2><div class="seg" id="target" style="width:max-content"></div>
-<button class="pale" id="go">Start the game</button></div>
-<div class="panel"><h2>How to play</h2><ol><li>On your turn, another player reads you three clues.</li><li>Say what connects them. Take all the guesses you like.</li><li>Tap to see the answer. Each one you get is a point.</li><li>If everyone agrees a different answer fits all three, it counts.</li><li>Everyone gets the same number of turns. Ties play another round.</li></ol>
-<button class="text" id="toRes" style="color:#fff;padding-left:0">Card ratings</button><br><a href="../" style="color:#fff;text-underline-offset:3px">All Game Night games</a></div></div>
-</section>
+  <p style="text-align:center;margin:2px auto 0;max-width:32em">A kite, a guitar, a yo-yo. <b>They have strings.</b><br>For 2 to 10 people, each on their own phone.</p>
+  <div class="panel"><form id="f"><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="off" value="${n}">
+  <span class="lab" style="margin-top:14px">Your cards</span><div class="seg"><button type="button" class="k" data-a="mydeck" data-d="Kids" aria-pressed="${deck==='Kids'}">Kid</button><button type="button" class="a" data-a="mydeck" data-d="Adult" aria-pressed="${deck==='Adult'}">Adult</button></div>
+  ${c?`<button class="main pale" style="margin-top:16px" id="joinb">Join game ${c}</button>`:`<button class="main pale" style="margin-top:16px" id="new" type="button">Start a new game</button>
+  <label for="code" style="margin-top:20px">Or enter a game code</label><div class="row" style="flex-wrap:nowrap"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><button id="joinb">Join</button></div>`}</form>
+  ${seat?`<button class="pale" id="seat" style="margin-top:12px;width:100%">I'm already in this game. Take my seat back.</button>`:''}
+  ${c?'<button class="text" data-a="other">Start or join a different game</button>':''}</div>${HOW}<div class="row between gap"><a href="../">All Game Night games</a><button class="text" data-a="ratings">Card ratings</button></div>`;
+  $('f').onsubmit=e=>{e.preventDefault();if(c||$('code').value.trim())join(c||$('code').value.trim().toUpperCase());else if($('new'))fresh()};
+  if($('new'))$('new').onclick=fresh;
+  if($('seat'))$('seat').onclick=()=>{LS.set('party-seat-'+seat.code,seat.pid);const s=seat;seat='';open(s.code)}}
+function myName(){const n=$('name').value.trim().replace(/\s+/g,' ');if(!n){say('Enter your name first.');$('name').focus();return''}if(!deck){say('Choose Kid or Adult cards first.');return''}LS.set('party-name',n);return n}
+const newPid=()=>'p'+Math.random().toString(36).slice(2,12).padEnd(10,'0');
+const lock=on=>document.querySelectorAll('#app button').forEach(b=>b.disabled=on);
+async function fresh(){const n=myName();if(!n)return;lock(true);const pid=newPid();try{const c=await Room.create(Connect.newRoom(pid,n,deck,seenCards()));LS.set('party-seat-'+c,pid);location.hash=c;open(c)}catch(e){lock(false);say(explain(e))}}
+async function join(c){const n=myName();if(!n)return;if(!/^[A-Z]{4}$/.test(c))return say('Game codes are four letters.');lock(true);const pid=LS.get('party-seat-'+c)||newPid();let taken=null;
+  try{await Room.change(c,x=>{if(x.game!=='connection')throw Room.tell('That code is for a different game.');taken=x.order.find(p=>p!==pid&&x.players[p].n.toLowerCase()===n.toLowerCase());return Connect.join(x,pid,n,deck)});LS.set('party-seat-'+c,pid);location.hash=c;open(c)}
+  catch(e){lock(false);say(explain(e));if(e.user&&taken){seat={code:c,pid:taken};const v=$('name').value;home();$('name').value=v;if($('code'))$('code').value=c}}}
 
-<section id="play" hidden>
-<style>
-#score{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}
-#score div{flex:1 0 auto;display:flex;gap:10px;justify-content:space-between;align-items:baseline;background:var(--deep);border-radius:12px;padding:6px 14px;max-width:240px}
-#score .on{background:var(--paper);color:var(--ink)}#score b{font:400 24px "Lilita One",sans-serif}
-#score span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
-#who{font-size:clamp(30px,7vw,44px)}#reader{margin:4px 0 14px}
-#board{position:relative;display:grid;gap:14px;padding:4px 0}
-#board svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#board svg path{fill:none;stroke:#fff;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linecap:round}
-#board .h{display:none}
-.c{position:relative;background:var(--card);color:var(--ink);border-radius:14px;padding:20px 14px 14px;width:82%;min-height:76px;display:grid;place-items:center;text-align:center;font-size:clamp(23px,6vw,30px);box-shadow:0 5px 0 #0004;animation:in .35s both}
-.c::before{content:"";position:absolute;top:7px;left:50%;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:#cf331d;box-shadow:0 2px 0 #0005}
-.c:nth-of-type(1){rotate:-1.5deg}.c:nth-of-type(2){justify-self:end;rotate:1.5deg;animation-delay:.08s}.c:nth-of-type(3){rotate:-1deg;animation-delay:.16s}
-@keyframes in{from{opacity:0;translate:0 14px}}
-#ans{position:relative;width:100%;min-height:84px;margin-top:14px;font-size:clamp(22px,6vw,30px);display:grid;place-items:center;text-align:center;border-radius:14px;padding:12px}
-#ans.open{background:var(--paper);color:var(--ink)}
-#hint{margin:10px 0 0;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.two button{min-height:60px;font-size:20px}
-#rate{margin-top:18px}#rate p{margin:0 0 8px}
-#rate .row{gap:8px}#rate .row button{background:var(--deep);min-height:44px;padding:4px 14px}#rate .row [aria-pressed=true]{background:var(--paper);color:var(--ink)}
-#note{width:100%;margin-top:10px;padding:0 14px;background:var(--paper);color:var(--ink)}
-.foot{justify-content:space-between;margin-top:14px}.foot button{color:#fff}
-@media(min-width:700px){#board{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:14px 0}.c{width:100%;min-height:170px}.c:nth-of-type(2){translate:0 12px}#board .v{display:none}#board .h{display:block}}
-</style>
-<div id="score"></div><h2 id="who"></h2><p id="reader"></p>
-<div id="board"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="v" d="M41 4C110 10 110 34 60 38S-14 62 41 72 90 90 50 108"/><path class="h" d="M16 6C24-14 40-8 50 12S74-14 84 6 104 70 50 112"/></svg><div class="c big"></div><div class="c big"></div><div class="c big"></div></div>
-<button id="ans" class="big"></button>
-<div id="pre"><div id="hint"></div></div>
-<div id="post" hidden><div class="two"><button id="got" class="pale">Got it</button><button id="miss">Missed it</button></div>
-<div id="rate"><p>How was this card? (optional, tap before you score)</p><div class="row" id="chips"></div><input id="note" maxlength="120" placeholder="What other answer fits?" aria-label="What other answer fits?"></div></div>
-<div class="row foot"><button class="text" id="undo">Undo last score</button><button class="text" id="end">End game</button></div>
-</section>
+async function open(c){off?.();off=null;const turn=++opening;code=c;me=LS.get('party-seat-'+c)||'';if(!me)return home();
+  if(!r)$('app').innerHTML='<p style="text-align:center;margin-top:30vh">Finding your game…</p>';
+  try{const f=await Room.watch(c,x=>{if(turn!==opening)return;if(!x||x.game!=='connection'||!x.players[me]||x.players[me].out){LS.del('party-seat-'+c);if(!x){say("There's no game with that code.");location.hash=''}else say("You're not in this game right now. Join to play.");home();return}show(x)},e=>{if(turn===opening){say(explain(e));home()}});if(turn!==opening)f();else off=f}
+  catch(e){if(turn===opening){say(explain(e));home()}}}
 
-<section id="over" hidden>
-<style>
-#over h2{font-size:clamp(42px,10vw,72px);text-align:center;margin:24px 0}
-.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;margin-bottom:14px;font-size:20px}.st i{grid-column:1/-1;height:16px;border-radius:8px;background:var(--card);min-width:16px}.st b{font:400 28px/1 "Lilita One",sans-serif}
-#over .row{justify-content:center;margin-top:22px}
-</style>
-<h2 id="win"></h2><div class="panel" id="stand"></div>
-<div class="row"><button class="pale" id="again">Play again</button><button class="line" id="back">Keep this game going</button><button class="line" id="chg">Change players</button><button class="line" id="overRes">Card ratings</button></div>
-</section>
+function show(x){if(!x.players[me])return;if(r&&x.rev<r.rev&&x.code===r.code)return;const m=x.phase+x.turn;r=x;if(m!==mark){$('msg').hidden=true;fresh1=x.phase==='answer';mark=m;since=Date.now();late=false;draft='';fits=false;if(x.phase!=='reveal')scrollTo(0,0);if(x.phase==='buzzed'&&x.checker===me)try{navigator.vibrate?.(200)}catch(e){}}remember();paint()}
+setInterval(()=>{if(r&&!late&&Date.now()-since>45000){late=true;paint()}},2000);
 
-<section id="results" hidden>
-<style>
-#results h2{font-size:clamp(34px,8vw,52px);margin-bottom:8px}
-#list{margin:18px 0}.r{border-top:2px solid #fff4;padding:10px 0;display:grid;gap:2px}.r span{font-size:15px}
-#ta{width:100%;height:120px;margin-top:12px;font:14px monospace;color:var(--ink);background:var(--paper);border-radius:12px;padding:10px}
-</style>
-<h2>Card ratings</h2><p id="sum" style="margin:0 0 14px"></p>
-<div class="row"><button class="pale" id="copy">Copy for the spreadsheet</button><button class="line" id="rback">Back</button></div>
-<p id="cmsg" role="status"></p><textarea id="ta" readonly hidden aria-label="Ratings to copy"></textarea>
-<div id="list"></div><button class="text" id="clear" style="color:#fff;padding-left:0">Erase ratings and reshuffle every card</button>
-</section>
-</main>
-<script>{
-// Each card: id, deck, category, clue, clue, clue, answer. Edit or add lines here.
-const CARDS=[
-'K001|Kids|They Have It|a tree|an elephant|a car|They have trunks',
-'K002|Kids|They Have It|a kite|a guitar|a yo-yo|They have strings',
-'K003|Kids|They Have It|a potato|a needle|a hurricane|They have eyes',
-'K004|Kids|They Have It|a zebra|a candy cane|a referee|They have stripes',
-'K005|Kids|They Have It|a shoe|a puppy|a frog|They have tongues',
-'K006|Kids|They Have It|a beehive|a chess set|a deck of cards|They have queens',
-'K007|Kids|They Have It|an airplane|a butterfly|a penguin|They have wings',
-'K008|Kids|They Have It|a table|a spider|a pair of pants|They have legs',
-'K009|Kids|They Have It|a kite|a monkey|a mermaid|They have tails',
-'K010|Kids|They Have It|a piano|a computer|a janitor|They have keys',
-'K011|Kids|They Have It|a bus|a suitcase|a roller skate|They have wheels',
-'K012|Kids|They Have It|a turtle|a peanut|an egg|They have shells',
-'K013|Kids|They Have It|a clock|a robot|a gorilla|They have hands',
-'K014|Kids|They Have It|a jacket|an elevator|a TV remote|They have buttons',
-'K015|Kids|They Have It|a coin|a hammer|a giraffe|They have heads',
-'K016|Kids|They Do It|a snowman|a candle|an ice cream cone|They melt',
-'K017|Kids|They Do It|a rooster|an alarm clock|a crying baby|They wake you up',
-'K018|Kids|They Do It|the sun|bread dough|a hot air balloon|They rise',
-'K019|Kids|They Do It|a bee|a phone on silent|an electric razor|They buzz',
-'K020|Kids|They Do It|a balloon|a bubble|corn kernels|They pop',
-'K021|Kids|They Do It|a top|a ballerina|a washing machine|They spin',
-'K022|Kids|They Do It|a frog|a kangaroo|a pogo stick|They hop',
-'K023|Kids|They Do It|a star|glitter|a diamond ring|They sparkle',
-'K024|Kids|They Do It|a boat|a beach ball|a rubber duck|They float',
-'K025|Kids|They Do It|a baby|a caterpillar|a ladybug|They crawl',
-'K026|Kids|They Do It|a lion|a dinosaur|a race car|They roar',
-'K027|Kids|They Do It|an onion|a sad movie|a skinned knee|They make you cry',
-'K028|Kids|They Do It|a phone|a doorbell|a bicycle bell|They ring',
-'K029|Kids|They Do It|a flower|an umbrella|a door|They open',
-'K030|Kids|They Do It|a leaky faucet|a popsicle|a runny nose|They drip',
-'K031|Kids|You Do It|a mitten|a baby tooth|a board game|You lose them',
-'K032|Kids|You Do It|a banana|an orange|a sticker|You peel them',
-'K033|Kids|You Do It|your teeth|your hair|a horse|You brush them',
-'K034|Kids|You Do It|a present|a burrito|a mummy|You wrap them',
-'K035|Kids|You Do It|a whistle|bubbles|your nose|You blow them',
-'K036|Kids|You Do It|a swing|a stroller|an elevator button|You push them',
-'K037|Kids|You Do It|a bike|a horse|a roller coaster|You ride them',
-'K038|Kids|You Do It|a drum|an egg|your brother at checkers|You beat them',
-'K039|Kids|You Do It|a picture|a bath|a nap|You take them',
-'K040|Kids|You Do It|a joke|a story|a secret|You tell them',
-'K041|Kids|You Do It|a soccer ball|a field goal|your feet in the pool|You kick them',
-'K042|Kids|You Do It|a mountain|a ladder|a tree|You climb them',
-'K043|Kids|You Do It|your shoelaces|a ribbon|a balloon string|You tie them',
-'K044|Kids|You Do It|a puzzle|a mystery|a math problem|You solve them',
-'K045|Kids|You Do It|paper|a birthday cake|your hair|You cut them',
-'K046|Kids|Say It|sun|moon|flash|Add "light" after each',
-'K047|Kids|Say It|cup|pan|cheese|Add "cake" after each',
-'K048|Kids|Say It|butter|house|dragon|Add "fly" after each',
-'K049|Kids|Say It|bath|bed|class|Add "room" after each',
-'K050|Kids|Say It|ball|man|flake|Add "snow" before each',
-'K051|Kids|Say It|gold|star|jelly|Add "fish" after each',
-'K052|Kids|Say It|rain|gum|tear|Add "drop" after each',
-'K053|Kids|Say It|pop|candy|uni|Add "corn" after each',
-'K054|Kids|Say It|straw|blue|black|Add "berry" after each',
-'K055|Kids|Say It|flower|burn|glasses|Add "sun" before each',
-'K056|Kids|Say It|book|earth|inch|Add "worm" after each',
-'K057|Kids|Say It|tree|dog|doll|Add "house" after each',
-'K058|Kids|Say It|tea|flower|jack|Add "pot" after each',
-'K059|Kids|Say It|sleeping|lunch|trash|Add "bag" after each',
-'K060|Kids|Say It|works|truck|place|Add "fire" before each',
-'A001|Adult|They Have It|a tree|a bank|the government|They have branches',
-'A002|Adult|They Have It|a river|a cave|a gossip|They have mouths',
-'A003|Adult|They Have It|a giraffe|a guitar|a wine bottle|They have necks',
-'A004|Adult|They Have It|a book|a tree|a dining table|They have leaves',
-'A005|Adult|They Have It|a mattress|a ballpoint pen|a year|They have a spring',
-'A006|Adult|They Have It|a broken arm|a Broadway show|a sitcom|They have a cast',
-'A007|Adult|They Have It|a cornfield|a rabbit|the walls|They have ears',
-'A008|Adult|They Have It|a book|a cactus|a brave person|They have a spine',
-'A009|Adult|They Have It|a mountain|a career|rush-hour traffic|They have a peak',
-'A010|Adult|They Have It|a golf course|a doughnut|a bad alibi|They have holes',
-'A011|Adult|They Have It|a lobster|a hammer|a cat|They have claws',
-'A012|Adult|They Have It|a soda can|a bar customer|a web browser|They have tabs',
-'A013|Adult|They Have It|a cake|an onion|a winter outfit|They have layers',
-'A014|Adult|They Have It|a beach house|a cruise ship|a blackjack table|They have a deck',
-"A015|Adult|They Have It|a fish|a piano student|a doctor's office|They have scales",
-'A016|Adult|They Do It|a poker hand|the laundry|a failing business|They fold',
-'A017|Adult|They Do It|a computer|the stock market|a tired toddler|They crash',
-'A018|Adult|They Do It|a soda|a tire|a bad singer|They go flat',
-'A019|Adult|They Do It|milk|a passport|a parking meter|They expire',
-'A020|Adult|They Do It|a roof|a faucet|a government insider|They leak',
-'A021|Adult|They Do It|a light bulb|a campfire|an overworked employee|They burn out',
-'A022|Adult|They Do It|an old staircase|a rusty gate|your knees|They creak',
-'A023|Adult|They Do It|wine|cheese|people|They age',
-'A024|Adult|They Do It|a snake|a golden retriever|a tree in autumn|They shed',
-'A025|Adult|They Do It|a leaky boat|the setting sun|your heart at bad news|They sink',
-'A026|Adult|They Do It|a bee|a jellyfish|an insult|They sting',
-'A027|Adult|They Do It|an old car|a nervous politician|contract talks|They stall',
-'A028|Adult|They Do It|cream|a good mood|a business deal|They go sour',
-'A029|Adult|They Do It|a chameleon|a traffic light|autumn leaves|They change color',
-'A030|Adult|They Do It|a printer|a zipper|a rock band|They jam',
-'A031|Adult|You Do It|a film camera|a dishwasher|a gun|You load them',
-'A032|Adult|You Do It|the books|the road|the hay|You hit them',
-'A033|Adult|You Do It|a grudge|an elevator|your tongue|You hold them',
-'A034|Adult|You Do It|a bluff|a cab|a meeting|You call them',
-'A035|Adult|You Do It|a pizza|a baby|a punchline|You deliver them',
-'A036|Adult|You Do It|a flight|a mortgage payment|an old friend|You miss them',
-'A037|Adult|You Do It|a tire|an ego|a grade|You inflate them',
-'A038|Adult|You Do It|a joke|a safe|your knuckles|You crack them',
-'A039|Adult|You Do It|a bed|an excuse|a reservation|You make them',
-'A040|Adult|You Do It|a marathon|an errand|a red light|You run them',
-'A041|Adult|You Do It|your taxes|your nails|a complaint|You file them',
-'A042|Adult|You Do It|a deal|a window|a bar tab|You close them',
-'A043|Adult|You Do It|a lock|a fight|a paint color|You pick them',
-'A044|Adult|You Do It|a salad|a coin|a bridal bouquet|You toss them',
-'A045|Adult|You Do It|attention|a visit|the rent|You pay them',
-'A046|Adult|You Do It|a tree|evidence|an idea|You plant them',
-'A047|Adult|You Do It|a truck|a golf ball|a hard bargain|You drive them',
-'A048|Adult|Say It|small|pep|trash|Add "talk" after each',
-'A049|Adult|Say It|blind|double|expiration|Add "date" after each',
-'A050|Adult|Say It|heart|coffee|tax|Add "break" after each',
-'A051|Adult|Say It|credit|birthday|wild|Add "card" after each',
-'A052|Adult|Say It|weight|clip|trail|Add "paper" before each',
-'A053|Adult|Say It|nick|user|maiden|Add "name" after each',
-'A054|Adult|Say It|hot|corn|top|Add "dog" after each',
-'A055|Adult|Say It|road|field|guilt|Add "trip" after each',
-'A056|Adult|Say It|happy|rush|eleventh|Add "hour" after each',
-'A057|Adult|Say It|wine|shot|looking|Add "glass" after each',
-'A058|Adult|Say It|pay|rain|reality|Add "check" after each',
-'A059|Adult|Say It|black|stock|flea|Add "market" after each',
-'A060|Adult|Say It|yard|pack|burner|Add "back" before each',
-'A061|Adult|Say It|search|birthday|bachelor|Add "party" after each',
-'A062|Adult|Say It|fine|blue|finger|Add "print" after each'
-].map(l=>{const[id,deck,cat,a,b,c,ans]=l.split('|');return{id,deck,cat,clues:[a,b,c],ans}});
-const EXAMPLE='K002'; // shown on the start screen, so never dealt
-const HINTS={'They Have It':"It's something all three have.",'They Do It':"It's something all three do.",'You Do It':"It's something you do to all three.",'Say It':'One word goes with all three.'};
-const RATES=['Just right','Too easy','Too hard','Another answer fits'],TARGETS=[5,10,15],KEY='whats-the-connection-v1';
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),copy=o=>JSON.parse(JSON.stringify(o)),byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
-let s={screen:'setup',from:'setup',players:[{name:'',deck:'Adult',score:0},{name:'',deck:'Kids',score:0}],target:10,turn:0,card:null,shown:false,hint:false,rate:'',note:'',seen:[],log:{},last:{},prev:null};
-const name=i=>s.players[i].name.trim()||'Player '+(i+1),cur=()=>s.turn%s.players.length;
-const col=d=>d==='Kids'?'var(--kid)':'var(--adult)';
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
-function deal(){const deck=s.players[cur()].deck;let pool=CARDS.filter(c=>c.deck===deck&&c.id!==EXAMPLE&&!s.seen.includes(c.id));
-  if(!pool.length){s.seen=s.seen.filter(i=>byId[i].deck!==deck);pool=CARDS.filter(c=>c.deck===deck&&c.id!==EXAMPLE)}
-  let cats=[...new Set(pool.map(c=>c.cat))];if(cats.length>1)cats=cats.filter(c=>c!==s.last[deck]);
-  const cat=cats[Math.random()*cats.length|0];pool=pool.filter(c=>c.cat===cat);
-  s.card=pool[Math.random()*pool.length|0].id;s.last[deck]=cat;s.shown=s.hint=false;s.rate=s.note=''}
-function start(){s.players.forEach(p=>p.score=0);s.turn=0;s.prev=null;s.screen='play';deal();draw(true)}
-function score(ok){const{prev,...rest}=s;s.prev=copy(rest);
-  const l=s.log[s.card]||(s.log[s.card]={g:0,m:0,h:0,r:'',n:''});l[ok?'g':'m']++;if(s.hint)l.h++;if(s.rate)l.r=s.rate;
-  const n=s.note.trim();if(n&&s.rate===RATES[3]&&!l.n.split('; ').includes(n))l.n=l.n?l.n+'; '+n:n;
-  if(ok)s.players[cur()].score++;s.seen.push(s.card);s.turn++;
-  const top=Math.max(...s.players.map(p=>p.score)),lead=s.players.filter(p=>p.score===top).length;
-  deal();if(cur()===0&&top>=s.target&&lead===1)s.screen='over';draw(true)}
-function sheet(){return CARDS.map(c=>{const l=s.log[c.id];if(!l)return'\t';const b=[];if(l.g)b.push('Got '+l.g);if(l.m)b.push('Missed '+l.m);if(l.h)b.push('Hint used '+l.h);if(l.n)b.push('Also fits: '+l.n);return l.r+'\t'+b.join('. ').replace(/[\t\r\n"]+/g,' ')}).join('\n')}
-function draw(top){save();for(const v of['setup','play','over','results'])$(v).hidden=v!==s.screen;
-  if(s.screen==='setup'){
-    $('plist').innerHTML=s.players.map((p,i)=>`<div class="p"><input id="n${i}" data-i="${i}" maxlength="20" autocomplete="off" placeholder="Player ${i+1}" aria-label="Player ${i+1} name" value="${esc(p.name)}"><div class="seg"><button class="k" data-d="Kids" data-i="${i}" aria-pressed="${p.deck==='Kids'}">Kid</button><button class="a" data-d="Adult" data-i="${i}" aria-pressed="${p.deck!=='Kids'}">Adult</button></div><button class="x" data-x="${i}" aria-label="Remove player ${i+1}" ${s.players.length<3?'hidden':''}>&times;</button></div>`).join('');
-    $('add').hidden=s.players.length>7;
-    $('target').innerHTML=TARGETS.map(t=>`<button data-t="${t}" aria-pressed="${t===s.target}">${t} points</button>`).join('')}
-  if(s.screen==='play'){const i=cur(),c=byId[s.card];
-    $('score').innerHTML=s.players.map((p,j)=>`<div class="${j===i?'on':''}"><span>${esc(name(j))}</span><b>${p.score}</b></div>`).join('');
-    $('who').textContent=name(i)+(/s$/i.test(name(i))?"' turn":"'s turn");$('reader').textContent=name((i+1)%s.players.length)+' reads the clues out loud.';
-    $('board').style.setProperty('--card',col(c.deck));
-    document.querySelectorAll('.c').forEach((e,k)=>{e.textContent=c.clues[k];if(top){e.style.animation='none';e.offsetWidth;e.style.animation=''}});
-    $('ans').textContent=s.shown?c.ans:'Show the answer';$('ans').className='big'+(s.shown?' open':'');$('ans').disabled=s.shown;
-    $('pre').hidden=s.shown;$('post').hidden=!s.shown;
-    $('hint').innerHTML=s.hint?`<b>${esc(HINTS[c.cat])}</b>`:'<button class="line" id="hb">Give a hint</button>';
-    $('chips').innerHTML=RATES.map(r=>`<button data-r="${r}" aria-pressed="${r===s.rate}">${r}</button>`).join('');
-    $('note').hidden=s.rate!==RATES[3];if($('note').value!==s.note)$('note').value=s.note;$('undo').style.visibility=s.prev?'':'hidden'}
-  if(s.screen==='over'){const r=s.players.map((p,i)=>({n:name(i),k:p.score,d:p.deck})).sort((a,b)=>b.k-a.k),t=r[0].k,w=r.filter(x=>x.k===t);
-    $('win').textContent=w.length>1?"It's a tie!":w[0].n+' wins!';
-    $('stand').innerHTML=r.map(x=>`<div class="st" style="--card:${col(x.d)}"><span>${esc(x.n)}</span><b>${x.k}</b><i style="width:${t?x.k/t*100:0}%"></i></div>`).join('')}
-  if(s.screen==='results'){const ids=CARDS.filter(c=>s.log[c.id]);
-    $('sum').textContent=ids.length?`${ids.length} of ${CARDS.length-1} cards played on this device. Copy the ratings, then paste into cell H2 of the Cards tab.`:'No cards played on this device yet. Ratings show up here as you play.';
-    $('copy').hidden=$('clear').hidden=!ids.length;$('ta').hidden=true;$('cmsg').textContent='';$('clear').textContent='Erase ratings and reshuffle every card';
-    $('list').innerHTML=ids.map(c=>{const l=s.log[c.id];return`<div class="r"><b>${esc(c.clues.join(', '))}: ${esc(c.ans)}</b><span>${[c.deck,l.r||'Not rated',l.g&&'got '+l.g,l.m&&'missed '+l.m,l.h&&'hint used',l.n&&'also fits: '+esc(l.n)].filter(Boolean).join(', ')}</span></div>`}).join('')}
-  if(top)scrollTo(0,0)}
-const go=(v)=>{s.from=s.screen==='results'?s.from:s.screen;s.screen=v;draw(true)};
-$('plist').oninput=e=>{s.players[e.target.dataset.i].name=e.target.value;save()};
-$('plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)s.players.splice(b.dataset.x,1);else s.players[b.dataset.i].deck=b.dataset.d;draw()};
-$('add').onclick=()=>{s.players.push({name:'',deck:'Adult',score:0});draw();$('n'+(s.players.length-1)).focus()};
-$('target').onclick=e=>{if(e.target.dataset.t){s.target=+e.target.dataset.t;draw()}};
-$('go').onclick=$('again').onclick=start;
-$('ans').onclick=()=>{s.shown=true;draw()};
-$('hint').onclick=e=>{if(e.target.id==='hb'){s.hint=true;draw()}};
-$('got').onclick=()=>score(true);$('miss').onclick=()=>score(false);
-$('chips').onclick=e=>{const r=e.target.dataset.r;if(r){s.rate=s.rate===r?'':r;draw();if(s.rate===RATES[3])$('note').focus()}};
-$('note').oninput=e=>{s.note=e.target.value;save()};
-$('undo').onclick=()=>{s={...s.prev,prev:null};draw(true)};
-$('end').onclick=()=>go('over');$('chg').onclick=()=>go('setup');$('toRes').onclick=$('overRes').onclick=()=>go('results');
-$('back').onclick=()=>{const m=Math.max(...s.players.map(p=>p.score));if(m>=s.target)s.target=m+5;s.screen='play';draw(true)};
-$('rback').onclick=()=>{s.screen=s.from;draw(true)};
-$('copy').onclick=async()=>{const t=sheet();try{await navigator.clipboard.writeText(t);$('cmsg').textContent='Copied. In the spreadsheet, click cell H2 on the Cards tab and paste.'}catch(e){$('ta').hidden=false;$('ta').value=t;$('ta').select();$('cmsg').textContent="This browser didn't allow copying. Select all the text below and copy it."}};
-$('clear').onclick=()=>{if($('clear').textContent.startsWith('Tap')){s.log={};s.seen=[];s.prev=null;draw()}else $('clear').textContent='Tap again to erase for good'};
-function boot(d){let o=d&&d.players?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  if(o&&Array.isArray(o.players)&&o.players.length>1&&(!o.card||byId[o.card]))s={...s,...o};if(s.screen==='play'&&!s.card)s.screen='setup';draw()}
-window.claude?.hot?.snapshot?.(()=>s);
-if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
+const btn=(a,t,o={})=>`<button class="main ${o.cls||''}" data-a="${a}" ${o.dis||busy?'disabled':''}>${busy&&!o.quiet?'One moment…':t}</button>`;
+const foot=()=>`<div class="row between gap"><span>Game ${r.code}, first to ${r.target}</span><button class="text" data-a="leave">${leaving?'Tap again to leave':'Leave game'}</button></div>`;
+function board(c,open){const tail=open||r.hint||(r.checker===me);return`<div id="board" class="${fresh1?'new':''}" style="--card:${shade(c)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="v" d="M41 4C110 10 110 34 60 38S-14 62 41 72 90 ${tail?"90 50 108":"76 60 80"}"/><path class="h" d="M16 6C24-14 40-8 50 12S74-14 84 6 ${tail?"104 70 50 112":"92 40 84 60"}"/></svg>${c.clues.map(t=>`<div class="c big">${word(c)?`<span>${clue(t,open?c.ans:'')}</span>`:esc(t)}</div>`).join('')}</div>`}
+function hintBox(c){if(!r.hint)return'';const t=c.deck==='Kids'||c.four?`One more clue: <b>${clue(c.four)}</b>`:word(c)?`The word starts with <b>${esc(c.ans[0].toUpperCase())}</b>`:`<b>${TYPE[c.cat]}</b>`;return`<div class="hint" style="--card:${shade(c)}">${t}</div>`}
+const answer=(c,label)=>`<div class="ans"><span>${label}</span><span class="big">${esc(word(c)?c.ans.toUpperCase():c.ans)}</span></div>`;
+const seg=(p,d)=>`<div class="seg"><button class="k" data-a="deck" data-p="${p}" data-d="Kids" aria-pressed="${d==='Kids'}">Kid</button><button class="a" data-a="deck" data-p="${p}" data-d="Adult" aria-pressed="${d==='Adult'}">Adult</button></div>`;
+function score(){return`<div id="score">${r.order.map(p=>{const x=r.players[p],role=x.out?'Away':r.phase==='over'?'':p===r.buzz&&r.phase==='buzzed'?'Buzzed in':p===r.up?'Answering':p===r.checker?'Checking':'';return`<div class="${p===r.up?'up':''} ${x.out?'off':''}"><span>${p===me?'You':esc(x.n)}</span><b>${x.s}</b><small>${role}</small></div>`}).join('')}</div>`}
+
+function lobby(){const host=r.host===me,n=r.order.length,link=location.href.split('#')[0]+'#'+r.code;let q='';try{const k=qrcode(0,'M');k.addData(link);k.make();q=`<div class="qr">${k.createSvgTag({scalable:true,margin:0})}</div>`}catch(e){}
+  return`<p style="text-align:center;margin-top:8px">Game code</p><div class="code">${r.code}</div>${q}<div class="row mid"><button class="pale" data-a="share">Send the link</button></div>
+  <div class="panel"><h2>Players and their cards</h2><ul class="pl">${r.order.map(p=>`<li><span>${p===me?nm(p)+' (you)':nm(p)}</span>${host||p===me?seg(p,r.players[p].d):`<span style="flex:none">${r.players[p].d==='Kids'?'Kid':'Adult'}</span>`}${host&&p!==me?`<button class="rm" data-a="kick" data-p="${p}" aria-label="Remove ${nm(p)}">&times;</button>`:''}</li>`).join('')}</ul></div>
+  <div class="panel">${host?`<h2>Play to</h2><div class="seg" style="margin-bottom:16px">${[5,10,15].map(t=>`<button data-a="target" data-t="${t}" aria-pressed="${t===r.target}">${t} points</button>`).join('')}</div>${btn('start',n<Connect.MIN?'Waiting for one more player':`Start with ${n} players`,{dis:n<Connect.MIN,cls:'pale'})}${n===2?'<p class="gap">With three or more, players can steal points.</p>':''}`:`<h2>You're in!</h2><p>${nm(r.host)} will start the game when everyone's here.</p>`}</div>${foot()}${HOW}`}
+
+function turnScreen(c){const up=r.up===me,chk=r.checker===me,mineBuzz=r.buzz===me,can=Connect.stealers(r).includes(me),q=word(c)?'What one word completes all three?':'What do these have in common?';
+  let top='',low='';
+  if(r.phase==='answer'){top=up?"It's your turn!":`${poss(nm(r.up))} turn`;
+    if(up)low=`<p class="say gap">Say your answer out loud. ${nm(r.checker)} is checking.</p>`+(r.hint?'':`<button class="line" data-a="hint">Give me a hint</button>`);
+    else if(chk)low=answer(c,"Only your phone shows the answer")+`<div class="two">${btn('yes','Got it',{cls:'pale'})}${btn('no','Missed it',{quiet:1})}</div>`+(r.hint?'':'<button class="text" data-a="hint">Show everyone a hint</button>');
+    else low=`<p class="say gap"><b>Think it through quietly.</b> If ${nm(r.up)} misses, you can steal the point.</p>`}
+  else if(r.phase==='steal'){top=can?'Steal it!':'Up for grabs';
+    if(can)low=`<button class="buzz" data-a="buzz" ${busy?'disabled':''}>Buzz in</button>`;
+    else if(chk)low=`<p class="say gap">Waiting for someone to buzz in.</p>`+answer(c,"Only your phone shows the answer")+`<div class="gap">${btn('giveup','Nobody knows it')}</div>${r.tried.length?'':`<button class="text" data-a="yes">Wrong tap. ${nm(r.up)} got it.</button>`}`;
+    else low=`<p class="say gap">${up?'Not this time. Someone else can steal it now.':"You've had your try. Someone else can still steal it."}</p>`}
+  else{top=mineBuzz?'You buzzed first!':`${nm(r.buzz)} buzzed first`;
+    if(mineBuzz)low=`<p class="say gap">Say your answer out loud now.</p>`;
+    else if(chk)low=answer(c,`Did ${nm(r.buzz)} get it?`)+`<div class="two">${btn('yes','Got it',{cls:'pale'})}${btn('no','Missed it',{quiet:1})}</div>`;
+    else low=`<p class="say gap">${can?"Stay ready. If it's wrong, you can buzz in next.":'Waiting for the answer.'}</p>`}
+  const take=!up&&!chk&&!mineBuzz&&(late||r.host===me)?`<div><button class="text" data-a="take">${nm(r.checker)} can't check? Do it instead.</button></div>`:'';
+  return score()+`<h2 class="who">${top}</h2><p class="big q">${q}</p>`+board(c)+hintBox(c)+low+take+foot()}
+
+function reveal(c){const next=Connect.nextUp(r),can=r.checker===me||r.host===me||next===me||late,mine=r.rates[me]?.r||'';
+  const t=r.result==='got'?(r.up===me?'You got it!':`${nm(r.up)} got it!`):r.result==='steal'?(r.undo?.who===me?'You stole it!':`${nm(r.undo?.who)} stole it!`):'Nobody got that one';
+  return score()+`<h2 class="who">${t}</h2>`+board(c,true)+answer(c,word(c)?'The missing word':'The connection')+(r.note?`<p class="gap"><b>${esc(r.note)}</b></p>`:'')
+  +`<div class="gap">${can?btn('next',r.winner?'See the final scores':next===me?'Next card. My turn!':`Next card, for ${nm(next)}`,{cls:'pale'}):`<p>${nm(next)} can start the next card.</p>`}</div>
+  <div class="gap"><p style="margin-bottom:8px">How was this card? (optional)</p><div class="chips">${RATES.map(x=>`<button data-a="rate" data-r="${x}" aria-pressed="${fits?x===RATES[3]:x===mine}">${x}</button>`).join('')}</div>
+  ${fits?`<div class="row gap" style="flex-wrap:nowrap"><input id="other" maxlength="80" autocomplete="off" placeholder="What other answer fits?" aria-label="What other answer fits?" value="${esc(draft)}"><button class="pale" data-a="save">Save</button></div>`:''}</div>
+  ${r.undo&&(r.checker===me||r.host===me)?'<button class="text" data-a="undo">Wrong tap? Take back the score.</button>':''}`+foot()}
+
+function over(){const l=r.order.map(p=>({p,s:r.players[p].s,d:r.players[p].d})).sort((a,b)=>b.s-a.s),t=l[0].s||1;
+  return`<h1 style="font-size:clamp(44px,12vw,76px);text-align:center;margin:26px 0">${r.winner===me?'You win!':nm(r.winner)+' wins!'}</h1><div class="panel">${l.map(x=>`<div class="st"><span>${x.p===me?'You':nm(x.p)}</span><b>${x.s}</b><i style="width:${x.s/t*100}%;background:${x.d==='Kids'?'var(--kid)':'var(--adult)'}"></i></div>`).join('')}</div>
+  <div class="gap">${r.host===me||late?btn('start','Play again with new cards',{cls:'pale'}):`<p style="text-align:center">${nm(r.host)} can start another game.</p>`}</div>
+  <div class="panel"><h2>Your cards next game</h2>${seg(me,r.players[me].d)}</div>${foot()}`}
+
+function paint(){if(!r)return;const f=document.activeElement?.id,c=BY[r.card],due=(r.phase==='answer'&&r.up===me)||(r.phase==='steal'&&Connect.stealers(r).includes(me))||r.buzz===me;document.title=due?'Your turn! '+TITLE:TITLE;
+  $('app').innerHTML=r.phase==='lobby'?lobby():r.phase==='over'?over():!c?'<p>This page is out of date. Refresh it to keep playing.</p>':r.phase==='reveal'?reveal(c):turnScreen(c);fresh1=false;
+  if(f&&$(f)){$(f).focus({preventScroll:true});if(f==='other')$(f).setSelectionRange(draft.length,draft.length)}}
+
+function ratingsPage(){const l=ratings();document.title='Card ratings';
+  $('app').innerHTML=`<h1 style="font-size:clamp(34px,8vw,52px);margin:8px 0">Card ratings</h1><p>${l.length?`${l.length} cards played in games this device was part of, including the earlier one-phone version.`:'No cards played on this device yet. Results show up here as you play.'}</p>
+  <div class="row gap">${l.length?'<button class="pale" data-a="copy">Copy all ratings</button>':''}<button class="line" data-a="back">Back</button></div><p id="cmsg" role="status" class="gap"></p><textarea id="ta" readonly hidden aria-label="Ratings to copy"></textarea>
+  <div class="gap">${l.map(x=>`<div class="r"><b>${esc(x.c.clues.join(', '))}: ${esc(x.c.ans)}</b><span>${[x.c.deck,x.got&&'got '+x.got,x.steal&&'stolen '+x.steal,x.none&&'missed '+x.none,x.h&&'hint used',...Object.entries(x.r).map(([k,v])=>k.toLowerCase()+(v>1?' ×'+v:'')),x.n.length&&'also fits: '+esc(x.n.join('; ')),x.out&&'no longer in the game'].filter(Boolean).join(', ')}</span></div>`).join('')}</div>`}
+const sheet=()=>['Card\tDeck\tClues\tAnswer\tGot\tStolen\tMissed\tHint used\tRatings\tOther answers\tStill in the game',...ratings().map(x=>[x.c.id,x.c.deck,x.c.clues.join(', '),x.c.ans,x.got,x.steal,x.none,x.h,Object.entries(x.r).map(([k,v])=>k+(v>1?' x'+v:'')).join(', '),x.n.join('; '),x.out?'No':'Yes'].map(v=>String(v).replace(/[\t\r\n"]+/g,' ')).join('\t'))].join('\n');
+
+$('app').addEventListener('input',e=>{if(e.target.id==='other')draft=e.target.value});
+$('app').addEventListener('keydown',e=>{if(e.target.id==='other'&&e.key==='Enter')document.querySelector('[data-a=save]').click()});
+$('app').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,p=b.dataset.p;if(!a)return;
+ if(a==='mydeck'){deck=b.dataset.d;LS.set('connection-deck',deck);document.querySelectorAll('[data-a=mydeck]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(a==='other'){seat='';location.hash='';home();return}
+ if(a==='ratings'){ratingsPage();scrollTo(0,0);return}if(a==='back'){home();return}
+ if(a==='copy'){const t=sheet();try{await navigator.clipboard.writeText(t);$('cmsg').textContent='Copied. Paste into a blank spreadsheet tab, or straight into a message.'}catch(x){$('ta').hidden=false;$('ta').value=t;$('ta').select();$('cmsg').textContent="This browser didn't allow copying. Select all the text below and copy it."}return}
+ if(!r)return;const n=r.turn;if(a!=='leave')leaving=false;
+ if(a==='yes'||a==='no')act(x=>Connect.judge(x,me,n,a==='yes'));
+ else if(a==='buzz')act(x=>Connect.buzz(x,me,n));else if(a==='giveup')act(x=>Connect.giveUp(x,me,n));else if(a==='hint')act(x=>Connect.giveHint(x,me,n));
+ else if(a==='take')act(x=>Connect.takeOver(x,me,n));else if(a==='undo')act(x=>Connect.takeBack(x,me,n));
+ else if(a==='next')act(x=>Connect.next(x,n,CARDS));else if(a==='start')act(x=>Connect.start(x,CARDS));
+ else if(a==='rate'){const v=b.dataset.r;if(v===RATES[3]){fits=!fits;if(fits&&r.rates[me])draft=r.rates[me].n||'';paint();$('other')?.focus()}else{fits=false;const same=r.rates[me]?.r===v;act(x=>Connect.rate(x,me,n,same?'':v))}}
+ else if(a==='save'){const v=draft.trim();if(!v)return say('Type the other answer first.');if(await act(x=>Connect.rate(x,me,n,RATES[3],v))){fits=false;paint();say('Saved. Thanks!')}}
+ else if(a==='deck'){const d=b.dataset.d;if(p===me){deck=d;LS.set('connection-deck',d)}act(x=>Connect.setDeck(x,p,d))}
+ else if(a==='kick')act(x=>Connect.leave(x,p));else if(a==='target')act(x=>{x.target=+b.dataset.t});
+ else if(a==='leave'){if(!leaving){leaving=true;paint();setTimeout(()=>{if(leaving){leaving=false;paint()}},4000);return}leaving=false;const c=code;off?.();off=null;opening++;try{await Room.change(c,x=>Connect.leave(x,me))}catch(_){}LS.del('party-seat-'+c);r=null;location.hash='';home()}
+ else if(a==='share'){const u=location.href.split('#')[0]+'#'+r.code,t="Join our What's the Connection? game. Code: "+r.code;try{if(navigator.share)await navigator.share({title:TITLE,text:t,url:u});else{await navigator.clipboard.writeText(u);say('Link copied. Paste it into a text message.')}}catch(x){if(x.name!=='AbortError')say('Send this link: '+u)}}
+});
+addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==code){seat='';r=null;mark='';open(c)}else if(!c&&code&&r)history.replaceState(null,'','#'+code)});
+// Phones pause pages in the background, so check in again on return.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&r&&code)open(code)});
+hashCode()?open(hashCode()):home();
 }</script></body></html>
