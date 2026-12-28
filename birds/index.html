@@ -60,9 +60,9 @@ ol{margin:0;padding-left:1.3em}li{margin-bottom:6px}
 // Written in very old JavaScript on purpose: if the game itself can't run on this browser, say so.
 window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&!window.gameReady)a.innerHTML='<p style="margin-top:20vh;text-align:center">This game couldn\'t start in this browser. Try updating the phone, or opening the link in a different browser.</p><p style="text-align:center;font-size:14px;margin-top:12px">'+String(m).replace(/</g,'&lt;')+' ('+l+')<br>'+navigator.userAgent.replace(/</g,'&lt;')+'</p>'};
 </script>
-<script src="../shared/compat.js?3"></script><script src="../firebase-config.js?3"></script><script src="../shared/room.js?3"></script><script src="cards.js?3"></script><script src="rules.js?3"></script>
+<script src="../shared/compat.js?4"></script><script src="../firebase-config.js?4"></script><script src="../shared/room.js?4"></script><script src="cards.js?4"></script><script src="rules.js?4"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" async></script>
-<script>{
+<script>(function(){
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const COLORS=['#ef5a3c','#ffd23f','#ffffff','#8b5cc7','#f58fb5','#2f8f5b','#f59331','#2456a6','#c9b08a','#8f2d3b'];
@@ -159,4 +159,4 @@ addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==code){seat='';r=
 // Phones pause pages in the background, so check in again on return.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&r&&code)open(code)});
 hashCode()?open(hashCode()):home();window.gameReady=true;
-}</script></body></html>
+})();</script></body></html>

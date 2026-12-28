@@ -1,6 +1,7 @@
 // Birds of a Feather: the rules of the game, with no screens or network code.
 // Every function edits the room object `r` it is given.
-{
+// Wrapped in a function, not a bare { } block: Safari can lose variables declared in a bare block.
+(function () {
 const HAND = 6, MIN = 3, MAX = 10;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a };
 const stop = m => { throw Object.assign(new Error(m), { user: true }) };
@@ -136,4 +137,4 @@ const Birds = window.Birds = {
     return Birds.guess(r, p, r.round, any(r.table.filter(t => t.p !== p)).c);
   }
 };
-}
+})();

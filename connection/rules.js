@@ -1,6 +1,7 @@
 // What's the Connection? The rules of the game, with no screens or network code.
 // Every function edits the room object `r` it is given. Returning false means nothing changed.
-{
+// Wrapped in a function, not a bare { } block: Safari can lose variables declared in a bare block.
+(function () {
 const MIN = 2, MAX = 10, EXAMPLE = 'K002'; // the example card on the start screen is never dealt
 const stop = m => { throw Object.assign(new Error(m), { user: true }) };
 const active = r => r.order.filter(p => !r.players[p].out);
@@ -110,7 +111,7 @@ const Connect = window.Connect = {
   takeBack(r, pid, turn) {
     if (r.phase !== 'reveal' || r.turn !== turn || !r.undo || (pid !== r.checker && pid !== r.host) || r.players[r.up].out || !r.players[r.checker] || r.players[r.checker].out || active(r).length < MIN) return false;
     const u = r.undo; if (u.who) r.players[u.who].s--;
-    if (u.buzz && r.players[u.buzz].out) return Connect.finish(r, 'none', '');
+    if (u.buzz && r.players[u.buzz].out) { r.phase = 'steal'; r.buzz = ''; return Connect.finish(r, 'none', '') }
     if (u.phase === 'buzzed') r.tried = r.tried.filter(p => p !== u.buzz);
     Object.assign(r, { phase: u.phase, buzz: u.phase === 'buzzed' ? u.buzz : '', result: '', note: '', winner: '', undo: null });
     if (r.phase === 'steal' && !stealers(r).length) r.phase = 'answer';
@@ -118,4 +119,4 @@ const Connect = window.Connect = {
 
   rate(r, pid, turn, rating, other) { if (r.phase !== 'reveal' || r.turn !== turn || !r.players[pid]) return false; if (rating) r.rates[pid] = { r: rating, n: String(other || '').slice(0, 80) }; else delete r.rates[pid] }
 };
-}
+})();
