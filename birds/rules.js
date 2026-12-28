@@ -67,7 +67,7 @@ const Birds = window.Birds = {
     do i = (i + 1) % r.order.length; while (r.players[r.order[i]].out);
     Object.assign(r, { phase: 'play', round: r.round + 1, judge: r.order[i], in: who, need: who.length === 3 ? 2 : 1, feather: r.feathers.pop(), plays: {}, table: [], guesses: {}, pick: '', gains: {}, note: '' });
     for (const p of who) {
-      const h = r.hands[p] ||= [];
+      const h = r.hands[p] = r.hands[p] || [];
       while (h.length < HAND) {
         if (!r.birds.length) { r.birds = shuffle(r.used); r.used = [] }
         if (!r.birds.length) break;

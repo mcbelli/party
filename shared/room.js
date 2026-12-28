@@ -8,7 +8,7 @@ window.Room = (() => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   function connect() {
-    return ready ||= (async () => {
+    return ready = ready || (async () => {
       for (const f of ['app', 'auth', 'firestore']) await script(V + 'firebase-' + f + '-compat.js');
       firebase.initializeApp(window.FIREBASE_CONFIG);
       await firebase.auth().signInAnonymously();

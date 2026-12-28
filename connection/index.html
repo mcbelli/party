@@ -4,10 +4,11 @@
 <meta name="description" content="A party game for 2 to 10 players, each on their own phone. Three clues, one link. Miss it, and someone else can steal the point.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#cf331d,#561409);--deep:light-dark(#a92513,#3b0c05);--paper:light-dark(#fff,#fbeee9);--ink:#2b1210;--kid:#9adcf7;--adult:#ffd54a;--word:#d9c4ff}
+:root{color-scheme:light dark;--bg:#cf331d;--deep:#a92513;--paper:#fff;--ink:#2b1210;--kid:#9adcf7;--adult:#ffd54a;--word:#d9c4ff}
+@media (prefers-color-scheme:dark){:root{--bg:#561409;--deep:#3b0c05;--paper:#fbeee9}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--bg);color:#fff;font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;background:var(--bg);color:#fff;font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 main{max-width:760px;margin:auto;padding:14px 16px 40px}
 p{margin:0}a{color:#fff;text-underline-offset:3px}
@@ -40,7 +41,7 @@ ol{margin:0;padding-left:1.3em}li{margin-bottom:8px}
 .say{margin:4px 0 12px}
 .q{margin:4px 0 10px;font-size:clamp(20px,5.4vw,25px)}
 #board{position:relative;display:grid;gap:12px;padding:4px 0}
-#board svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#board svg{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
 #board svg path{fill:none;stroke:#fff;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linecap:round}#board .h{display:none}
 .c{position:relative;background:var(--card);color:var(--ink);border-radius:14px;padding:18px 14px 12px;width:82%;min-height:70px;display:grid;place-items:center;text-align:center;font-size:clamp(23px,6vw,29px);box-shadow:0 5px 0 #0004}
 .c::before{content:"";position:absolute;top:6px;left:50%;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:#cf331d;box-shadow:0 2px 0 #0005}
@@ -62,6 +63,10 @@ textarea{width:100%;height:120px;margin-top:12px;font:14px monospace;color:var(-
 @media(min-width:700px){#board{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:12px 0;margin:26px 0 24px}.c{width:100%;min-height:140px}.c:nth-of-type(2){translate:0 10px}#board .v{display:none}#board .h{display:block}.new .c:nth-of-type(2){animation:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main id="app"><p>Loading…</p></main><div id="msg" role="status" hidden></div>
+<script>
+// Written in very old JavaScript on purpose: if the game itself can't run on this browser, say so.
+window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&!window.gameReady)a.innerHTML='<p style="margin-top:20vh;text-align:center">This game couldn\'t start in this browser. Try updating the phone, or opening the link in a different browser.</p><p style="text-align:center;font-size:14px;margin-top:12px">'+String(m).replace(/</g,'&lt;')+' ('+l+')</p>'};
+</script>
 <script src="../firebase-config.js"></script><script src="../shared/room.js"></script><script src="cards.js"></script><script src="rules.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" async></script>
 <script>{
@@ -95,7 +100,7 @@ function ratings(){const t={},row=i=>t[i]||(t[i]={got:0,steal:0,none:0,h:0,r:{},
   for(const g of Object.values(LS.json('connection-games',{})))if(BY[g.c]){const x=row(g.c);x[g.o]++;x.h+=g.h;for(const q of g.r){x.r[q.r]=(x.r[q.r]||0)+1;if(q.n)x.n.push(q.n)}}
   return Object.keys(t).sort().map(i=>({c:BY[i],...t[i],out:!CARDS.some(c=>c.id===i)}))}
 
-function home(){off?.();off=null;r=null;code='';const c=hashCode(),n=esc(LS.get('party-name')||'');document.title=TITLE;
+function home(){if(off)off();off=null;r=null;code='';const c=hashCode(),n=esc(LS.get('party-name')||'');document.title=TITLE;
   $('app').innerHTML=`<h1 style="font-size:clamp(40px,10vw,66px);text-align:center;margin:6px 0 2px">${TITLE}</h1>
   <svg class="art" viewBox="0 0 600 240" role="img" aria-label="A kite, a guitar and a yo-yo joined by one long string">
 <path d="M118 150C130 235 215 232 250 200S300 40 345 60 400 215 440 190 470 40 496 118" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
@@ -121,12 +126,12 @@ async function join(c){const n=myName();if(!n)return;if(!/^[A-Z]{4}$/.test(c))re
   try{await Room.change(c,x=>{if(x.game!=='connection')throw Room.tell('That code is for a different game.');taken=x.order.find(p=>p!==pid&&x.players[p].n.toLowerCase()===n.toLowerCase());return Connect.join(x,pid,n,deck)});LS.set('party-seat-'+c,pid);location.hash=c;open(c)}
   catch(e){lock(false);say(explain(e));if(e.user&&taken){seat={code:c,pid:taken};const v=$('name').value;home();$('name').value=v;if($('code'))$('code').value=c}}}
 
-async function open(c){off?.();off=null;const turn=++opening;code=c;me=LS.get('party-seat-'+c)||'';if(!me)return home();
+async function open(c){if(off)off();off=null;const turn=++opening;code=c;me=LS.get('party-seat-'+c)||'';if(!me)return home();
   if(!r)$('app').innerHTML='<p style="text-align:center;margin-top:30vh">Finding your game…</p>';
   try{const f=await Room.watch(c,x=>{if(turn!==opening)return;if(!x||x.game!=='connection'||!x.players[me]||x.players[me].out){LS.del('party-seat-'+c);if(!x){say("There's no game with that code.");location.hash=''}else say("You're not in this game right now. Join to play.");home();return}show(x)},e=>{if(turn===opening){say(explain(e));home()}});if(turn!==opening)f();else off=f}
   catch(e){if(turn===opening){say(explain(e));home()}}}
 
-function show(x){if(!x.players[me])return;if(r&&x.rev<r.rev&&x.code===r.code)return;const m=x.phase+x.turn;r=x;if(m!==mark){$('msg').hidden=true;fresh1=x.phase==='answer';mark=m;since=Date.now();late=false;draft='';fits=false;if(x.phase!=='reveal')scrollTo(0,0);if(x.phase==='buzzed'&&x.checker===me)try{navigator.vibrate?.(200)}catch(e){}}remember();paint()}
+function show(x){if(!x.players[me])return;if(r&&x.rev<r.rev&&x.code===r.code)return;const m=x.phase+x.turn;r=x;if(m!==mark){$('msg').hidden=true;fresh1=x.phase==='answer';mark=m;since=Date.now();late=false;draft='';fits=false;if(x.phase!=='reveal')scrollTo(0,0);if(x.phase==='buzzed'&&x.checker===me)try{navigator.vibrate(200)}catch(e){}}remember();paint()}
 setInterval(()=>{if(r&&!late&&Date.now()-since>45000){late=true;paint()}},2000);
 
 const btn=(a,t,o={})=>`<button class="main ${o.cls||''}" data-a="${a}" ${o.dis||busy?'disabled':''}>${busy&&!o.quiet?'One moment…':t}</button>`;
@@ -159,8 +164,8 @@ function turnScreen(c){const up=r.up===me,chk=r.checker===me,mineBuzz=r.buzz===m
   const take=!up&&!chk&&!mineBuzz&&(late||r.host===me)?`<div><button class="text" data-a="take">${nm(r.checker)} can't check? Do it instead.</button></div>`:'';
   return score()+`<h2 class="who">${top}</h2><p class="big q">${q}</p>`+board(c)+hintBox(c)+low+take+foot()}
 
-function reveal(c){const next=Connect.nextUp(r),can=r.checker===me||r.host===me||next===me||late,mine=r.rates[me]?.r||'';
-  const t=r.result==='got'?(r.up===me?'You got it!':`${nm(r.up)} got it!`):r.result==='steal'?(r.undo?.who===me?'You stole it!':`${nm(r.undo?.who)} stole it!`):'Nobody got that one';
+function reveal(c){const next=Connect.nextUp(r),can=r.checker===me||r.host===me||next===me||late,mine=(r.rates[me]||{}).r||'';
+  const t=r.result==='got'?(r.up===me?'You got it!':`${nm(r.up)} got it!`):r.result==='steal'?((r.undo||{}).who===me?'You stole it!':`${nm((r.undo||{}).who)} stole it!`):'Nobody got that one';
   return score()+`<h2 class="who">${t}</h2>`+board(c,true)+answer(c,word(c)?'The missing word':'The connection')+(r.note?`<p class="gap"><b>${esc(r.note)}</b></p>`:'')
   +`<div class="gap">${can?btn('next',r.winner?'See the final scores':next===me?'Next card. My turn!':`Next card, for ${nm(next)}`,{cls:'pale'}):`<p>${nm(next)} can start the next card.</p>`}</div>
   <div class="gap"><p style="margin-bottom:8px">How was this card? (optional)</p><div class="chips">${RATES.map(x=>`<button data-a="rate" data-r="${x}" aria-pressed="${fits?x===RATES[3]:x===mine}">${x}</button>`).join('')}</div>
@@ -172,7 +177,7 @@ function over(){const l=r.order.map(p=>({p,s:r.players[p].s,d:r.players[p].d})).
   <div class="gap">${r.host===me||late?btn('start','Play again with new cards',{cls:'pale'}):`<p style="text-align:center">${nm(r.host)} can start another game.</p>`}</div>
   <div class="panel"><h2>Your cards next game</h2>${seg(me,r.players[me].d)}</div>${foot()}`}
 
-function paint(){if(!r)return;const f=document.activeElement?.id,c=BY[r.card],due=(r.phase==='answer'&&r.up===me)||(r.phase==='steal'&&Connect.stealers(r).includes(me))||r.buzz===me;document.title=due?'Your turn! '+TITLE:TITLE;
+function paint(){if(!r)return;const f=(document.activeElement||{}).id,c=BY[r.card],due=(r.phase==='answer'&&r.up===me)||(r.phase==='steal'&&Connect.stealers(r).includes(me))||r.buzz===me;document.title=due?'Your turn! '+TITLE:TITLE;
   $('app').innerHTML=r.phase==='lobby'?lobby():r.phase==='over'?over():!c?'<p>This page is out of date. Refresh it to keep playing.</p>':r.phase==='reveal'?reveal(c):turnScreen(c);fresh1=false;
   if(f&&$(f)){$(f).focus({preventScroll:true});if(f==='other')$(f).setSelectionRange(draft.length,draft.length)}}
 
@@ -194,15 +199,15 @@ $('app').addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(a==='buzz')act(x=>Connect.buzz(x,me,n));else if(a==='giveup')act(x=>Connect.giveUp(x,me,n));else if(a==='hint')act(x=>Connect.giveHint(x,me,n));
  else if(a==='take')act(x=>Connect.takeOver(x,me,n));else if(a==='undo')act(x=>Connect.takeBack(x,me,n));
  else if(a==='next')act(x=>Connect.next(x,n,CARDS));else if(a==='start')act(x=>Connect.start(x,CARDS));
- else if(a==='rate'){const v=b.dataset.r;if(v===RATES[3]){fits=!fits;if(fits&&r.rates[me])draft=r.rates[me].n||'';paint();$('other')?.focus()}else{fits=false;const same=r.rates[me]?.r===v;act(x=>Connect.rate(x,me,n,same?'':v))}}
+ else if(a==='rate'){const v=b.dataset.r;if(v===RATES[3]){fits=!fits;if(fits&&r.rates[me])draft=r.rates[me].n||'';paint();if($('other'))$('other').focus()}else{fits=false;const same=(r.rates[me]||{}).r===v;act(x=>Connect.rate(x,me,n,same?'':v))}}
  else if(a==='save'){const v=draft.trim();if(!v)return say('Type the other answer first.');if(await act(x=>Connect.rate(x,me,n,RATES[3],v))){fits=false;paint();say('Saved. Thanks!')}}
  else if(a==='deck'){const d=b.dataset.d;if(p===me){deck=d;LS.set('connection-deck',d)}act(x=>Connect.setDeck(x,p,d))}
  else if(a==='kick')act(x=>Connect.leave(x,p));else if(a==='target')act(x=>{x.target=+b.dataset.t});
- else if(a==='leave'){if(!leaving){leaving=true;paint();setTimeout(()=>{if(leaving){leaving=false;paint()}},4000);return}leaving=false;const c=code;off?.();off=null;opening++;try{await Room.change(c,x=>Connect.leave(x,me))}catch(_){}LS.del('party-seat-'+c);r=null;location.hash='';home()}
+ else if(a==='leave'){if(!leaving){leaving=true;paint();setTimeout(()=>{if(leaving){leaving=false;paint()}},4000);return}leaving=false;const c=code;if(off)off();off=null;opening++;try{await Room.change(c,x=>Connect.leave(x,me))}catch(_){}LS.del('party-seat-'+c);r=null;location.hash='';home()}
  else if(a==='share'){const u=location.href.split('#')[0]+'#'+r.code,t="Join our What's the Connection? game. Code: "+r.code;try{if(navigator.share)await navigator.share({title:TITLE,text:t,url:u});else{await navigator.clipboard.writeText(u);say('Link copied. Paste it into a text message.')}}catch(x){if(x.name!=='AbortError')say('Send this link: '+u)}}
 });
 addEventListener('hashchange',()=>{const c=hashCode();if(c&&c!==code){seat='';r=null;mark='';open(c)}else if(!c&&code&&r)history.replaceState(null,'','#'+code)});
 // Phones pause pages in the background, so check in again on return.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&r&&code)open(code)});
-hashCode()?open(hashCode()):home();
+hashCode()?open(hashCode()):home();window.gameReady=true;
 }</script></body></html>
