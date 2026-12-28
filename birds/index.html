@@ -58,9 +58,9 @@ ol{margin:0;padding-left:1.3em}li{margin-bottom:6px}
 </style></head><body><main id="app"><p>Loading…</p></main><div id="msg" role="status" hidden></div>
 <script>
 // Written in very old JavaScript on purpose: if the game itself can't run on this browser, say so.
-window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&!window.gameReady)a.innerHTML='<p style="margin-top:20vh;text-align:center">This game couldn\'t start in this browser. Try updating the phone, or opening the link in a different browser.</p><p style="text-align:center;font-size:14px;margin-top:12px">'+String(m).replace(/</g,'&lt;')+' ('+l+')</p>'};
+window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&!window.gameReady)a.innerHTML='<p style="margin-top:20vh;text-align:center">This game couldn\'t start in this browser. Try updating the phone, or opening the link in a different browser.</p><p style="text-align:center;font-size:14px;margin-top:12px">'+String(m).replace(/</g,'&lt;')+' ('+l+')<br>'+navigator.userAgent.replace(/</g,'&lt;')+'</p>'};
 </script>
-<script src="../firebase-config.js"></script><script src="../shared/room.js"></script><script src="cards.js"></script><script src="rules.js"></script>
+<script src="../shared/compat.js?3"></script><script src="../firebase-config.js?3"></script><script src="../shared/room.js?3"></script><script src="cards.js?3"></script><script src="rules.js?3"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" async></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');

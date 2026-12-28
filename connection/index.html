@@ -65,15 +65,15 @@ textarea{width:100%;height:120px;margin-top:12px;font:14px monospace;color:var(-
 </style></head><body><main id="app"><p>Loading…</p></main><div id="msg" role="status" hidden></div>
 <script>
 // Written in very old JavaScript on purpose: if the game itself can't run on this browser, say so.
-window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&!window.gameReady)a.innerHTML='<p style="margin-top:20vh;text-align:center">This game couldn\'t start in this browser. Try updating the phone, or opening the link in a different browser.</p><p style="text-align:center;font-size:14px;margin-top:12px">'+String(m).replace(/</g,'&lt;')+' ('+l+')</p>'};
+window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&!window.gameReady)a.innerHTML='<p style="margin-top:20vh;text-align:center">This game couldn\'t start in this browser. Try updating the phone, or opening the link in a different browser.</p><p style="text-align:center;font-size:14px;margin-top:12px">'+String(m).replace(/</g,'&lt;')+' ('+l+')<br>'+navigator.userAgent.replace(/</g,'&lt;')+'</p>'};
 </script>
-<script src="../firebase-config.js"></script><script src="../shared/room.js"></script><script src="cards.js"></script><script src="rules.js"></script>
+<script src="../shared/compat.js?3"></script><script src="../firebase-config.js?3"></script><script src="../shared/room.js?3"></script><script src="cards.js?3"></script><script src="rules.js?3"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" async></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}},json(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}};
 const parse=l=>{const[id,deck,cat,a,b,c,ans,four]=l.split('|');return{id,deck,cat,clues:[a,b,c],ans,four}};
-const CARDS=window.CARDS.map(parse),BY=Object.fromEntries([...window.RETIRED.map(parse),...CARDS].map(c=>[c.id,c]));
+const CARDS=window.CARDS.map(parse),BY={};[...window.RETIRED.map(parse),...CARDS].forEach(c=>{BY[c.id]=c});
 const RATES=['Just right','Too easy','Too hard','Another answer fits'],TITLE="What's the Connection?";
 const TYPE={'They Have It':"It's something all three have.",'They Do It':"It's something all three do.",'They Are It':"It's something all three are.",'You Do It':"It's something you do to all three."};
 const hashCode=()=>{const m=location.hash.slice(1).toUpperCase();return/^[A-Z]{4}$/.test(m)?m:''};
