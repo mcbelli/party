@@ -15,10 +15,14 @@ const waitingOn = r => r.phase === 'play' ? flock(r).filter(p => !r.plays[p])
 const Birds = window.Birds = {
   HAND, MIN, MAX, active, flock, canGuess, waitingOn,
 
-  newRoom(pid, name) {
+  newRoom(pid, name, known) {
+    const r = Birds.emptyRoom(pid, name); Memory.recall(r, known || {}); return r;
+  },
+
+  emptyRoom(pid, name) {
     return { game: 'birds', host: pid, phase: 'lobby', round: 0, target: 10, order: [pid], players: { [pid]: { n: name, s: 0 } },
       in: [], judge: '', feather: '', hands: {}, need: 1, plays: {}, table: [], guesses: {}, pick: '', gains: {}, winner: '', note: '',
-      birds: [], used: [], feathers: [] };
+      birds: [], used: [], feathers: [], hist: {} };
   },
 
   join(r, pid, name) {
@@ -54,7 +58,9 @@ const Birds = window.Birds = {
     for (const p of r.order) r.players[p].s = 0;
     // A rematch carries on through the same piles, so cards don't repeat until they have to.
     r.used.push(...Object.values(r.hands).flat(), ...r.table.map(t => t.c)); r.hands = {}; r.table = [];
-    if (!r.birds.length && !r.used.length) r.birds = shuffle(Object.keys(deck.birds));
+    // Cards are dealt from the end of a pile, so ones that somebody here has already seen go at the front.
+    const pile = (ids, d) => { const seen = Memory.seen(r, d); return shuffle(ids.filter(c => seen.has(c))).concat(shuffle(ids.filter(c => !seen.has(c)))) };
+    if (!r.birds.length && !r.used.length) { r.birds = pile(Object.keys(deck.birds), 'Birds'); r.feathers = pile(Object.keys(deck.feathers), 'Feathers') }
     r.order = shuffle(r.order); r.round = 0; r.judge = ''; r.winner = '';
     Birds.deal(r, deck);
   },
@@ -67,6 +73,7 @@ const Birds = window.Birds = {
     let i = r.order.indexOf(r.judge);
     do i = (i + 1) % r.order.length; while (r.players[r.order[i]].out);
     Object.assign(r, { phase: 'play', round: r.round + 1, judge: r.order[i], in: who, need: who.length === 3 ? 2 : 1, feather: r.feathers.pop(), plays: {}, table: [], guesses: {}, pick: '', gains: {}, note: '' });
+    Memory.mark(r, 'Feathers', [r.feather]);
     for (const p of who) {
       const h = r.hands[p] = r.hands[p] || [];
       while (h.length < HAND) {
@@ -117,7 +124,7 @@ const Birds = window.Birds = {
   settle(r) {
     if (r.phase === 'play' && !waitingOn(r).length) {
       r.table = shuffle(Object.keys(r.plays).flatMap(p => r.plays[p].map(c => ({ c, p }))));
-      if (r.table.length) r.phase = 'choose'; else { r.phase = 'reveal'; r.note = 'Nobody played a card this round.' }
+      if (r.table.length) { r.phase = 'choose'; Memory.mark(r, 'Birds', r.table.map(t => t.c)) } else { r.phase = 'reveal'; r.note = 'Nobody played a card this round.' }
     } else if (r.phase === 'choose' && !waitingOn(r).length) {
       const owner = r.table.find(t => t.c === r.pick).p, add = (p, n) => { r.gains[p] = (r.gains[p] || 0) + n; r.players[p].s += n };
       add(owner, 2);

@@ -13,9 +13,13 @@ const Connect = window.Connect = {
   MIN, MAX, EXAMPLE, active, playing, stealers,
   nextUp: r => after(r, r.up),
 
-  newRoom(pid, name, deck, seen) {
+  newRoom(pid, name, deck, known) {
+    const r = Connect.emptyRoom(pid, name, deck); Memory.recall(r, known || {}); return r;
+  },
+
+  emptyRoom(pid, name, deck) {
     return { game: 'connection', id: Math.random().toString(36).slice(2, 10), host: pid, phase: 'lobby', target: 5, order: [pid], players: { [pid]: { n: name, s: 0, d: deck } },
-      turn: 0, up: '', checker: '', card: '', hint: false, tried: [], buzz: '', result: '', rates: {}, note: '', winner: '', undo: null, last: '', seen: { Kids: seen.Kids || [], Adult: seen.Adult || [] } };
+      turn: 0, up: '', checker: '', card: '', hint: false, tried: [], buzz: '', result: '', rates: {}, note: '', winner: '', undo: null, last: '', hist: {} };
   },
 
   join(r, pid, name, deck) {
@@ -28,6 +32,9 @@ const Connect = window.Connect = {
     }
     if (!r.players[r.host] || r.players[r.host].out) r.host = pid;
   },
+
+  // How many cards in each deck are new to everyone here.
+  fresh(r, cards) { const n = d => { const s = Memory.seen(r, d); return cards.filter(c => c.deck === d && c.id !== EXAMPLE && !s.has(c.id)).length }; return { Kids: n('Kids'), Adult: n('Adult') } },
 
   setDeck(r, pid, deck) { if (!r.players[pid] || r.players[pid].d === deck) return false; r.players[pid].d = deck },
 
@@ -55,10 +62,14 @@ const Connect = window.Connect = {
     if (active(r).length < MIN) stop('You need at least ' + MIN + ' players. Ask someone to join with the code.');
     r.up = after(r, r.up); r.checker = after(r, r.up);
     const deck = r.players[r.up].d, all = cards.filter(c => c.deck === deck && c.id !== EXAMPLE);
-    let pool = all.filter(c => !r.seen[deck].includes(c.id));
-    if (!pool.length) { r.seen[deck] = []; pool = all.filter(c => c.id !== r.card) }
+    // Best: a card nobody here has seen. Next: one that's new to the player who is up.
+    // If they've seen the whole deck: one of the cards they saw longest ago.
+    const seen = Memory.seen(r, deck), mine = Memory.list(r, r.players[r.up].n, deck);
+    let pool = all.filter(c => !seen.has(c.id));
+    if (!pool.length) pool = all.filter(c => !mine.includes(c.id));
+    if (!pool.length) pool = all.slice().sort((a, b) => mine.indexOf(a.id) - mine.indexOf(b.id)).slice(0, Math.ceil(all.length / 6));
     const fresh = pool.filter(c => c.cat !== r.last), c = (fresh.length ? fresh : pool)[Math.random() * (fresh.length || pool.length) | 0];
-    r.seen[deck].push(c.id);
+    Memory.mark(r, deck, [c.id]);
     Object.assign(r, { phase: 'answer', turn: r.turn + 1, card: c.id, last: c.cat, hint: false, tried: [], buzz: '', result: '', rates: {}, note: '', undo: null });
   },
 
