@@ -1,0 +1,19 @@
+name: Test on a simulated iPhone
+# Kept apart from the other tests because GitHub sometimes has no free Mac. If a run says the job "was not acquired", nothing is wrong with the site: press Re-run.
+on: { push: {}, workflow_dispatch: {}, schedule: [ { cron: '47 11 1 * *' } ] }
+permissions: { contents: read }
+jobs:
+  iphone:
+    name: Safari on a simulated iPhone
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel, macos-26] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd tests && npm install && npx playwright install webkit
+      - run: cd tests && SITES=party node iphone.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'iphone-screenshots-${{ matrix.os }}', path: tests/shots }
