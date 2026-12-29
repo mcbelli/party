@@ -68,7 +68,7 @@ textarea{width:100%;height:120px;margin-top:12px;font:14px monospace;color:var(-
 // Written in very old JavaScript on purpose: if the game itself can't run on this browser, say so.
 window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&!window.gameReady)a.innerHTML='<p style="margin-top:20vh;text-align:center">This game couldn\'t start in this browser. Try updating the phone, or opening the link in a different browser.</p><p style="text-align:center;font-size:14px;margin-top:12px">'+String(m).replace(/</g,'&lt;')+' ('+l+')<br>'+navigator.userAgent.replace(/</g,'&lt;')+'</p>'};
 </script>
-<script src="../shared/compat.js?5"></script><script src="../firebase-config.js?5"></script><script src="../shared/room.js?5"></script><script src="../shared/memory.js?5"></script><script src="cards.js?5"></script><script src="rules.js?5"></script>
+<script src="../shared/compat.js?6"></script><script src="../firebase-config.js?6"></script><script src="../shared/report.js?6"></script><script src="../shared/room.js?6"></script><script src="../shared/memory.js?6"></script><script src="cards.js?6"></script><script src="rules.js?6"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" async></script>
 <script>(function(){
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -87,7 +87,7 @@ const poss=n=>n+(/s$/i.test(n)?"'":"'s");
 const HOW=`<div class="panel"><h2>How to play</h2><ol><li>On your turn, three clues appear on every phone. Say what connects them. Guess as many times as you like.</li><li>One other player is the checker. Only their phone shows the answer, and they tap whether you got it.</li><li>If you miss, everyone else can buzz in to steal the point. The first to buzz answers.</li><li>Purple cards are different: one missing word completes all three clues.</li><li>If a different answer truly fits all three, it counts.</li></ol></div>`;
 
 function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').hidden=true,6000)}
-function explain(e){console.warn(e);if(e.user)return e.message;if(e.code==='permission-denied')return"The game's database rules haven't been published yet. The person who set up this site needs to do that in Firebase.";return"Couldn't reach the game. Check your connection and try again."}
+function explain(e){console.warn(e);if(e.user)return e.message;if(window.reportProblem)reportProblem(e,'talking to the game database');if(e.code==='permission-denied')return"The game's database rules haven't been published yet. The person who set up this site needs to do that in Firebase.";return"Couldn't reach the game. Check your connection and try again."}
 async function act(fn){if(busy)return;busy=true;paint();try{const x=await Room.change(code,fn);busy=false;show(x);return true}catch(e){busy=false;say(explain(e));paint()}}
 
 // ---- What this device remembers: cards already seen, and how each card went ----

@@ -1,0 +1,2 @@
+// Opens each tab of the planner in turn, then reports how much was drawn.
+var __out={};['home','play','parts','board','when','read'].reduce(function(p,w){return p.then(function(){location.hash='#'+w;(__L.hashchange||[]).forEach(function(f){f()});return new Promise(function(r){var n=0;(function k(){n++<60?Promise.resolve().then(k):r()})()})}).then(function(){var t='';Object.keys(__c).sort().forEach(function(k){t+=k+__c[k].innerHTML+__c[k].textContent});__out[w]=t})},Promise.resolve()).catch(function(e){__out.err=String(e)});
