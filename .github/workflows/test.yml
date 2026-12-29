@@ -25,6 +25,17 @@ jobs:
         with: { node-version: 22 }
       - run: sudo apt-get update -q && sudo apt-get install -y -q clang lld libnss3 libnspr4 libasound2t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libpango-1.0-0 libgtk-3-0t64 libxss1 libxtst6
       - run: SITES=party tests/old-phones.sh
+  rules:
+    name: Database rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: cp firestore.rules tests/rules/ && cd tests/rules && npm install --no-audit --no-fund && npx firebase emulators:exec --only firestore --project demo-game-night "node rules.mjs"
   iphone:
     name: Safari on a simulated iPhone
     runs-on: macos-latest

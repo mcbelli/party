@@ -2,3 +2,4 @@ node_modules/
 tests/shots/
 tests/.old-tools/
 tests/package-lock.json
+tests/rules/firestore.rules
