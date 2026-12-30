@@ -17,6 +17,7 @@
       var x = new XMLHttpRequest();
       x.open('POST', (window.REPORT_TO || 'https://firestore.googleapis.com') + '/v1/projects/' + cfg.projectId + '/databases/(default)/documents/problems?key=' + cfg.apiKey);
       x.setRequestHeader('Content-Type', 'application/json');
+      x.onloadend = function () { if (window.reportSent) window.reportSent(x.status) }; // used by the test button on the reports page
       x.send(JSON.stringify({ fields: { page: text(page, 100), error: text(msg, 500), where: text(where, 200), browser: text(navigator.userAgent, 400), screen: text(window.innerWidth + 'x' + window.innerHeight, 20) } }));
     } catch (e) {}
   };

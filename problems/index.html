@@ -20,8 +20,9 @@ textarea{width:100%;height:140px;font:14px monospace;border-radius:12px;padding:
 <form class="row" id="claim" hidden><input id="orgcode" aria-label="Organizer code" placeholder="Organizer code" autocomplete="off"><button>Open reports</button></form>
 <div class="row" id="tools" hidden><button id="copy">Copy all</button><button id="clear">Clear all</button></div>
 <textarea id="ta" readonly hidden aria-label="Reports to copy"></textarea><div id="list"></div>
+<p><button id="test">Send a test report</button></p><p id="tmsg" role="status"></p>
 <p><a href="../">Game Night</a></p></main>
-<script src="../shared/compat.js?6"></script><script src="../firebase-config.js?6"></script>
+<script src="../shared/compat.js?6"></script><script src="../firebase-config.js?6"></script><script src="../shared/report.js?7"></script>
 <script>(function(){
 const $=i=>document.getElementById(i),C=window.FIREBASE_CONFIG,V='https://www.gstatic.com/firebasejs/10.14.1/',API='https://firestore.googleapis.com/v1/projects/'+C.projectId+'/databases/(default)/documents/';
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('offline'));document.head.append(s)});
@@ -41,5 +42,8 @@ $('claim').onsubmit=async e=>{e.preventDefault();const c=$('orgcode').value.trim
 const text=()=>rows.map(r=>[r.when.toISOString(),r.page,r.error,r.where,r.browser,r.screen].join(' | ')).join('\n');
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('msg').textContent='Copied. Paste it into a message.'}catch(e){$('ta').hidden=false;$('ta').value=text();$('ta').select();$('msg').textContent='Select all the text below and copy it.'}};
 $('clear').onclick=async()=>{const b=$('clear');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete them all';return}b.disabled=true;try{for(const r of rows)await call('https://firestore.googleapis.com/v1/'+r.name,{method:'DELETE'})}catch(e){}b.disabled=false;delete b.dataset.sure;b.textContent='Clear all';load()};
+// The test throws a real error, so it takes the same route as a page breaking on someone's phone.
+$('test').onclick=()=>{const b=$('test');b.disabled=true;$('tmsg').textContent='Sending…';window.reportSent=n=>{window.reportSent=null;b.disabled=false;$('tmsg').textContent=n===200?'Test report saved.':n===403?'Firebase refused the report. The rules there need updating.':'The report didn\'t get through (error '+n+').';if(n===200&&user)load()};
+  setTimeout(()=>{if(window.reportSent){b.disabled=false;$('tmsg').textContent='Nothing was sent. Refresh the page and try again.'}},8000);setTimeout(()=>{throw new Error('Test report sent at '+new Date().toLocaleTimeString()+'. Nothing is wrong.')},0)};
 (async()=>{try{for(const f of['app','auth'])await script(V+'firebase-'+f+'-compat.js');firebase.initializeApp(C);const a=firebase.auth();user=await new Promise(ok=>{const off=a.onAuthStateChanged(u=>{off();ok(u)})})||(await a.signInAnonymously()).user;await load()}catch(e){$('msg').textContent='Couldn\'t connect. Check your connection and refresh.'}})();
 })();</script></body></html>
